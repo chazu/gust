@@ -1,4 +1,4 @@
-//! moo-inspect — a TUI for inspecting LambdaMOO v4 database dumps.
+//! moo-inspect — a TUI for inspecting LambdaMOO v4/v5 database dumps.
 //!
 //! This Rust port of the Go original is heavily commented to highlight
 //! borrow-checker behavior, ownership patterns, and Rust idioms. Read the
@@ -42,7 +42,7 @@ fn main() -> ExitCode {
             }
         }
         Err(parser::ParseError::UnsupportedVersion(v)) => {
-            eprintln!("unsupported MOO db version {} (only v4 supported)", v);
+            eprintln!("unsupported MOO db version {} (only v4/v5 supported)", v);
             ExitCode::from(1)
         }
         Err(parser::ParseError::Io(e)) => {

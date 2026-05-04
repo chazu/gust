@@ -20,7 +20,7 @@ func main() {
 		v, herr := ParseHeader(path)
 		if herr == nil {
 			fmt.Fprintf(os.Stderr, "%s\n", err)
-			fmt.Fprintf(os.Stderr, "detected format version %d (only v4 fully supported)\n", v)
+			fmt.Fprintf(os.Stderr, "detected format version %d (only v4/v5 fully supported)\n", v)
 			os.Exit(1)
 		}
 		fmt.Fprintf(os.Stderr, "parse: %v\n", err)

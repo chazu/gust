@@ -6,7 +6,7 @@ then ported to Rust with [ratatui](https://github.com/ratatui/ratatui). The
 Rust port is heavily commented to explain borrow-checker behavior and
 idiomatic Rust patterns to readers coming from Go.
 
-Currently supports LambdaMOO format **v4** end-to-end (parser + TUI).
+Supports LambdaMOO format **v4** and HellMOO/LambdaMOO **v5** (adds MAP/HASH type).
 ToastStunt **v17** dumps are detected; full v17 parsing is future work.
 
 ## Layout
@@ -28,6 +28,7 @@ gust/
 │       ├── types.rs
 │       └── value.rs
 ├── LambdaCore-12Apr99.db        # sample v4 database
+├── hellcore.db                  # sample v5 database (HellMOO)
 └── toastcore.db                 # sample v17 database (ToastStunt)
 ```
 

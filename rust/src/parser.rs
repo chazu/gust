@@ -176,7 +176,7 @@ pub fn parse<P: AsRef<Path>>(path: P) -> Result<Database, ParseError> {
             format!("not a MOO database: {:?}", first),
         ))
     })?;
-    if version != 4 {
+    if version != 4 && version != 5 {
         return Err(ParseError::UnsupportedVersion(version));
     }
 
@@ -398,6 +398,17 @@ fn read_value<R: BufRead>(s: &mut Scanner<R>) -> io::Result<Value> {
             }
             Value::List(xs)
         }
+        10 => {
+            // MAP/HASH type (v5). On-disk format is identical to LIST:
+            // a count N followed by N values. Keys and values alternate
+            // as flat elements: [k0, v0, k1, v1, ...].
+            let n = s.next_int()? as usize;
+            let mut xs = Vec::with_capacity(n);
+            for _ in 0..n {
+                xs.push(read_value(s)?);
+            }
+            Value::Map(xs)
+        }
         5 => Value::Clear,
         6 => Value::None,
         9 => Value::Float(s.next_float()?),
@@ -431,5 +442,25 @@ mod tests {
             db.version, db.total_objects, db.total_verbs, with_code
         );
         assert!(with_code > 1500, "expected most verbs to have code");
+    }
+
+    #[test]
+    fn parses_hellcore() {
+        let db = parse("../hellcore.db").expect("parse");
+        assert_eq!(db.version, 5);
+        assert_eq!(db.total_objects, 373);
+        assert_eq!(db.total_verbs, 4380);
+        assert_eq!(db.objects[0].name, "The System Object");
+        let with_code: usize = db
+            .objects
+            .iter()
+            .flat_map(|o| o.verbs.iter())
+            .filter(|v| !v.code.is_empty())
+            .count();
+        eprintln!(
+            "v={} objs={} verbs={} with_code={}",
+            db.version, db.total_objects, db.total_verbs, with_code
+        );
+        assert!(with_code > 0, "no verb code attached");
     }
 }

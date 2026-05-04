@@ -18,6 +18,7 @@ const (
 	TypeClear ValueType = 5
 	TypeNone  ValueType = 6
 	TypeFloat ValueType = 9
+	TypeMap   ValueType = 10
 )
 
 type Value struct {
@@ -46,6 +47,15 @@ func (v Value) String() string {
 			parts[i] = e.String()
 		}
 		return "{" + strings.Join(parts, ", ") + "}"
+	case TypeMap:
+		var parts []string
+		for i := 0; i+1 < len(v.List); i += 2 {
+			parts = append(parts, v.List[i].String()+" -> "+v.List[i+1].String())
+		}
+		if len(v.List)%2 == 1 {
+			parts = append(parts, v.List[len(v.List)-1].String()+" -> ???")
+		}
+		return "[" + strings.Join(parts, ", ") + "]"
 	case TypeClear:
 		return "<clear>"
 	case TypeNone:

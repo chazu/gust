@@ -46,13 +46,16 @@ pub enum Value {
     /// Note that an enum variant *cannot* directly contain itself by value
     /// (`List(Vec<Value>)` is fine; `List(Value)` would be infinite-sized).
     List(Vec<Value>),
+    /// MAP/HASH type (v5). Stored as a flat Vec where even indices are keys
+    /// and odd indices are values: [k0, v0, k1, v1, ...].
+    Map(Vec<Value>),
     Clear,
     None,
     Float(f64),
 }
 
 impl Value {
-    /// On-disk type code (matches LambdaMOO v4).
+    /// On-disk type code (matches LambdaMOO v4/v5).
     #[allow(dead_code)]
     pub fn type_code(&self) -> i32 {
         match self {
@@ -64,6 +67,7 @@ impl Value {
             Value::Clear => 5,
             Value::None => 6,
             Value::Float(_) => 9,
+            Value::Map(_) => 10,
         }
     }
 }
@@ -101,6 +105,28 @@ impl fmt::Display for Value {
                     write!(f, "{}", v)?;
                 }
                 f.write_str("}")
+            }
+            Value::Map(xs) => {
+                f.write_str("[")?;
+                // Display as key-value pairs: even indices are keys, odd are values.
+                let mut first = true;
+                let mut i = 0;
+                while i + 1 < xs.len() {
+                    if !first {
+                        f.write_str(", ")?;
+                    }
+                    write!(f, "{} -> {}", xs[i], xs[i + 1])?;
+                    first = false;
+                    i += 2;
+                }
+                // Handle odd trailing element (shouldn't happen in valid data).
+                if xs.len() % 2 == 1 {
+                    if !first {
+                        f.write_str(", ")?;
+                    }
+                    write!(f, "{} -> ???", xs[xs.len() - 1])?;
+                }
+                f.write_str("]")
             }
             Value::Clear => f.write_str("<clear>"),
             Value::None => f.write_str("<none>"),

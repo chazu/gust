@@ -94,8 +94,8 @@ func Parse(path string) (*Database, error) {
 		return nil, fmt.Errorf("not a MOO database: %q", first)
 	}
 	version, _ := strconv.Atoi(m[1])
-	if version != 4 {
-		return &Database{Version: version}, fmt.Errorf("unsupported version %d (only v4 supported)", version)
+	if version != 4 && version != 5 {
+		return &Database{Version: version}, fmt.Errorf("unsupported version %d (only v4/v5 supported)", version)
 	}
 
 	db := &Database{Version: version}
@@ -290,6 +290,18 @@ func readValue(s *scanner) (Value, error) {
 	case TypeFloat:
 		v.Flt, err = s.nextFloat()
 	case TypeList:
+		n, err2 := s.nextInt()
+		if err2 != nil {
+			return v, err2
+		}
+		v.List = make([]Value, n)
+		for i := range v.List {
+			v.List[i], err = readValue(s)
+			if err != nil {
+				return v, err
+			}
+		}
+	case TypeMap:
 		n, err2 := s.nextInt()
 		if err2 != nil {
 			return v, err2
